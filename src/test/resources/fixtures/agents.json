@@ -1,0 +1,34 @@
+{
+  "items": [
+    {
+      "apiVersion": "ar.dev/v1alpha1",
+      "kind": "Agent",
+      "metadata": {
+        "name": "support-agent",
+        "uid": "e8c7b677-ddae-4b18-bfc8-2425b1a73268",
+        "tag": "latest",
+        "createdAt": "2026-12-15T12:35:01.103282Z",
+        "updatedAt": "2026-12-15T12:35:01.103282Z"
+      },
+      "spec": {
+        "title": "Support agent",
+        "description": "Support agent with access to both MCP servers",
+        "instructions": {
+          "kind": "Prompt",
+          "name": "support-prompt"
+        },
+        "mcpServers": [
+          {
+            "kind": "MCPServer",
+            "name": "everything"
+          },
+          {
+            "kind": "MCPServer",
+            "name": "website-fetcher"
+          }
+        ]
+      },
+      "status": {}
+    }
+  ]
+}

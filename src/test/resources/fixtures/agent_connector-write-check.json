@@ -1,0 +1,25 @@
+{
+  "apiVersion": "ar.dev/v1alpha1",
+  "kind": "Agent",
+  "metadata": {
+    "name": "connector-write-check",
+    "uid": "42d2fd23-46f8-4181-a37f-a2e1fae47527",
+    "tag": "latest",
+    "createdAt": "2026-12-16T11:03:24.514623Z",
+    "updatedAt": "2026-12-16T11:03:24.514623Z"
+  },
+  "spec": {
+    "title": "Connector check",
+    "skills": [
+      {
+        "kind": "Skill",
+        "name": "connector-write-check"
+      }
+    ],
+    "instructions": {
+      "kind": "Prompt",
+      "name": "connector-write-check"
+    }
+  },
+  "status": {}
+}

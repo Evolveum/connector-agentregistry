@@ -1,0 +1,49 @@
+{
+  "apiVersion": "ar.dev/v1alpha1",
+  "kind": "Deployment",
+  "metadata": {
+    "name": "discovered-support-agent-2f73781717b0",
+    "uid": "a230364f-af2e-43b5-a9a6-f68ffe546163",
+    "annotations": {
+      "agentregistry.solo.io/discovered-runtime": "kagent",
+      "agentregistry.solo.io/discovered-runtime-type": "Kagent",
+      "agentregistry.solo.io/origin": "discovered"
+    },
+    "createdAt": "2026-12-15T09:38:14.381428Z",
+    "updatedAt": "2026-12-16T08:09:34.366301Z"
+  },
+  "spec": {
+    "targetRef": {
+      "kind": "Agent",
+      "name": "support-agent",
+      "tag": "unknown"
+    },
+    "runtimeRef": {
+      "kind": "Runtime",
+      "name": "kagent"
+    },
+    "desiredState": "deployed"
+  },
+  "status": {
+    "conditions": [
+      {
+        "type": "Ready",
+        "status": "True",
+        "reason": "Discovered",
+        "message": "discovered from runtime",
+        "lastTransitionTime": "2026-12-15T09:38:14.38617975Z"
+      },
+      {
+        "type": "Discovered",
+        "status": "True",
+        "reason": "ProviderObserved",
+        "message": "returned by latest discovery poll",
+        "lastTransitionTime": "2026-12-15T09:38:14.38617975Z"
+      }
+    ],
+    "runtime": {
+      "id": "support-agent",
+      "name": "support-agent"
+    }
+  }
+}

@@ -1,0 +1,13 @@
+# Copyright (c) 2026 Evolveum and contributors
+#
+# This work is licensed under European Union Public License v1.2. See LICENSE file for details.
+#
+# Removes an agent from the catalog, which takes back its approval. The connector reads only the tag "latest", and
+# the create operation writes only this tag, so the tag is fixed in the path. A running agent is not affected.
+
+objectClasses:
+  Agent:
+    delete:
+      endpoints:
+        - method: DELETE
+          path: /v0/agents/{id}/latest

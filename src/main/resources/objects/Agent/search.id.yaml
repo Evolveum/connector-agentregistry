@@ -1,0 +1,29 @@
+# Copyright (c) 2026 Evolveum and contributors
+#
+# This work is licensed under European Union Public License v1.2. See LICENSE file for details.
+#
+# Reads the latest tag of one agent by name. name is bound to __UID__ and __NAME__, so this endpoint also serves
+# UID and NAME filters. mcpServerNames and skillNames are added in the same way as in search.all.yaml.
+
+objectClasses:
+  Agent:
+    search:
+      endpoints:
+        - path: /v0/agents/{name}
+          singleResult: true
+          notFoundIsNoResult: true
+          supportedFilters:
+            - spec: attribute("name").eq().anySingleValue()
+              request: |
+                request.pathParameter("name", value)
+          objectExtractor: |
+            def agent = response.body()
+            def names = agent.putArray("mcpServerNames")
+            for (def server : agent.path("spec").path("mcpServers")) {
+                names.add(server.path("name").stringValue())
+            }
+            def skills = agent.putArray("skillNames")
+            for (def skill : agent.path("spec").path("skills")) {
+                skills.add(skill.path("name").stringValue())
+            }
+            return [agent]

@@ -1,0 +1,249 @@
+{
+  "items": [
+    {
+      "apiVersion": "ar.dev/v1alpha1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "discovered-agent-created-using-gui-e6da0fa0b8f5",
+        "uid": "f805758c-55a5-4b35-91f4-1712b3ded363",
+        "annotations": {
+          "agentregistry.solo.io/discovered-runtime": "kagent",
+          "agentregistry.solo.io/discovered-runtime-type": "Kagent",
+          "agentregistry.solo.io/origin": "discovered"
+        },
+        "createdAt": "2026-12-15T12:00:17.402275Z",
+        "updatedAt": "2026-12-16T08:09:34.376969Z"
+      },
+      "spec": {
+        "targetRef": {
+          "kind": "Agent",
+          "name": "agent-created-using-gui",
+          "tag": "unknown"
+        },
+        "runtimeRef": {
+          "kind": "Runtime",
+          "name": "kagent"
+        },
+        "desiredState": "deployed"
+      },
+      "status": {
+        "conditions": [
+          {
+            "type": "Ready",
+            "status": "True",
+            "reason": "Discovered",
+            "message": "discovered from runtime",
+            "lastTransitionTime": "2026-12-15T12:00:17.403017538Z"
+          },
+          {
+            "type": "Discovered",
+            "status": "True",
+            "reason": "ProviderObserved",
+            "message": "returned by latest discovery poll",
+            "lastTransitionTime": "2026-12-15T12:00:17.403017538Z"
+          }
+        ],
+        "runtime": {
+          "id": "agent-created-using-gui",
+          "name": "agent-created-using-gui"
+        }
+      }
+    },
+    {
+      "apiVersion": "ar.dev/v1alpha1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "discovered-everything-1e680446fd84",
+        "uid": "745eca81-8ea4-4c99-a144-5d17bd066523",
+        "annotations": {
+          "agentregistry.solo.io/discovered-runtime": "kagent",
+          "agentregistry.solo.io/discovered-runtime-type": "Kagent",
+          "agentregistry.solo.io/origin": "discovered"
+        },
+        "createdAt": "2026-12-15T09:38:14.389858Z",
+        "updatedAt": "2026-12-16T08:09:34.381376Z"
+      },
+      "spec": {
+        "targetRef": {
+          "kind": "MCPServer",
+          "name": "everything",
+          "tag": "unknown"
+        },
+        "runtimeRef": {
+          "kind": "Runtime",
+          "name": "kagent"
+        },
+        "desiredState": "deployed"
+      },
+      "status": {
+        "conditions": [
+          {
+            "type": "Ready",
+            "status": "True",
+            "reason": "Discovered",
+            "message": "discovered from runtime",
+            "lastTransitionTime": "2026-12-15T09:38:14.39076428Z"
+          },
+          {
+            "type": "Discovered",
+            "status": "True",
+            "reason": "ProviderObserved",
+            "message": "returned by latest discovery poll",
+            "lastTransitionTime": "2026-12-15T09:38:14.39076428Z"
+          }
+        ],
+        "runtime": {
+          "id": "everything",
+          "name": "everything"
+        }
+      }
+    },
+    {
+      "apiVersion": "ar.dev/v1alpha1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "discovered-research-agent-a5299dca4ff7",
+        "uid": "03fe7063-33dd-45a9-aa30-75975af85e6c",
+        "annotations": {
+          "agentregistry.solo.io/discovered-runtime": "kagent",
+          "agentregistry.solo.io/discovered-runtime-type": "Kagent",
+          "agentregistry.solo.io/origin": "discovered"
+        },
+        "createdAt": "2026-12-15T09:38:14.388124Z",
+        "updatedAt": "2026-12-16T08:09:34.372978Z"
+      },
+      "spec": {
+        "targetRef": {
+          "kind": "Agent",
+          "name": "research-agent",
+          "tag": "unknown"
+        },
+        "runtimeRef": {
+          "kind": "Runtime",
+          "name": "kagent"
+        },
+        "desiredState": "deployed"
+      },
+      "status": {
+        "conditions": [
+          {
+            "type": "Ready",
+            "status": "True",
+            "reason": "Discovered",
+            "message": "discovered from runtime",
+            "lastTransitionTime": "2026-12-15T09:38:14.388922351Z"
+          },
+          {
+            "type": "Discovered",
+            "status": "True",
+            "reason": "ProviderObserved",
+            "message": "returned by latest discovery poll",
+            "lastTransitionTime": "2026-12-15T09:38:14.388922351Z"
+          }
+        ],
+        "runtime": {
+          "id": "research-agent",
+          "name": "research-agent"
+        }
+      }
+    },
+    {
+      "apiVersion": "ar.dev/v1alpha1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "discovered-support-agent-2f73781717b0",
+        "uid": "a230364f-af2e-43b5-a9a6-f68ffe546163",
+        "annotations": {
+          "agentregistry.solo.io/discovered-runtime": "kagent",
+          "agentregistry.solo.io/discovered-runtime-type": "Kagent",
+          "agentregistry.solo.io/origin": "discovered"
+        },
+        "createdAt": "2026-12-15T09:38:14.381428Z",
+        "updatedAt": "2026-12-16T08:09:34.366301Z"
+      },
+      "spec": {
+        "targetRef": {
+          "kind": "Agent",
+          "name": "support-agent",
+          "tag": "unknown"
+        },
+        "runtimeRef": {
+          "kind": "Runtime",
+          "name": "kagent"
+        },
+        "desiredState": "deployed"
+      },
+      "status": {
+        "conditions": [
+          {
+            "type": "Ready",
+            "status": "True",
+            "reason": "Discovered",
+            "message": "discovered from runtime",
+            "lastTransitionTime": "2026-12-15T09:38:14.38617975Z"
+          },
+          {
+            "type": "Discovered",
+            "status": "True",
+            "reason": "ProviderObserved",
+            "message": "returned by latest discovery poll",
+            "lastTransitionTime": "2026-12-15T09:38:14.38617975Z"
+          }
+        ],
+        "runtime": {
+          "id": "support-agent",
+          "name": "support-agent"
+        }
+      }
+    },
+    {
+      "apiVersion": "ar.dev/v1alpha1",
+      "kind": "Deployment",
+      "metadata": {
+        "name": "discovered-website-fetcher-5bb9ce104402",
+        "uid": "5502f741-4c7f-490f-a010-7fcd123d9cee",
+        "annotations": {
+          "agentregistry.solo.io/discovered-runtime": "kagent",
+          "agentregistry.solo.io/discovered-runtime-type": "Kagent",
+          "agentregistry.solo.io/origin": "discovered"
+        },
+        "createdAt": "2026-12-15T09:38:14.391572Z",
+        "updatedAt": "2026-12-16T08:09:34.38418Z"
+      },
+      "spec": {
+        "targetRef": {
+          "kind": "MCPServer",
+          "name": "website-fetcher",
+          "tag": "unknown"
+        },
+        "runtimeRef": {
+          "kind": "Runtime",
+          "name": "kagent"
+        },
+        "desiredState": "deployed"
+      },
+      "status": {
+        "conditions": [
+          {
+            "type": "Ready",
+            "status": "True",
+            "reason": "Discovered",
+            "message": "discovered from runtime",
+            "lastTransitionTime": "2026-12-15T09:38:14.392083664Z"
+          },
+          {
+            "type": "Discovered",
+            "status": "True",
+            "reason": "ProviderObserved",
+            "message": "returned by latest discovery poll",
+            "lastTransitionTime": "2026-12-15T09:38:14.392083664Z"
+          }
+        ],
+        "runtime": {
+          "id": "website-fetcher",
+          "name": "website-fetcher"
+        }
+      }
+    }
+  ]
+}

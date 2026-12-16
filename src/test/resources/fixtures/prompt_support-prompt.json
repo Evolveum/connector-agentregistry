@@ -1,0 +1,16 @@
+{
+  "apiVersion": "ar.dev/v1alpha1",
+  "kind": "Prompt",
+  "metadata": {
+    "name": "support-prompt",
+    "uid": "78140551-7915-4a33-913e-e2a8acd8183f",
+    "tag": "latest",
+    "createdAt": "2026-12-15T12:34:33.464449Z",
+    "updatedAt": "2026-12-15T12:34:33.464449Z"
+  },
+  "spec": {
+    "description": "System prompt of the support agent",
+    "content": "You help the support team."
+  },
+  "status": {}
+}

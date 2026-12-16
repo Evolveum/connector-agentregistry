@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Evolveum and contributors
+#
+# This work is licensed under European Union Public License v1.2. See LICENSE file for details.
+#
+# One prompt in the agentregistry catalog, in its latest tag. An agent points to its prompt in the attribute
+# instructions. The connector can create and delete a prompt but not change it, so no attribute is updatable. tag,
+# created and updated are set by the registry.
+
+objectClasses:
+  Prompt:
+    description: "Prompt in the agentregistry catalog, latest tag"
+    connId:
+      UID: name
+      NAME: name
+    attributes:
+      name:
+        updatable: false
+        jsonType: string
+        description: "Name of the catalog entry"
+        json:
+          path: "$.metadata.name"
+      tag:
+        creatable: false
+        updatable: false
+        jsonType: string
+        description: "Tag (version) of the catalog entry"
+        json:
+          path: "$.metadata.tag"
+      description:
+        updatable: false
+        jsonType: string
+        description: "Description of the prompt"
+        json:
+          path: "$.spec.description"
+      content:
+        updatable: false
+        jsonType: string
+        description: "Text of the prompt"
+        json:
+          path: "$.spec.content"
+      created:
+        creatable: false
+        updatable: false
+        jsonType: string
+        openApiFormat: date-time
+        description: "Creation time of the catalog entry"
+        json:
+          path: "$.metadata.createdAt"
+      updated:
+        creatable: false
+        updatable: false
+        jsonType: string
+        openApiFormat: date-time
+        description: "Last change of the catalog entry"
+        json:
+          path: "$.metadata.updatedAt"

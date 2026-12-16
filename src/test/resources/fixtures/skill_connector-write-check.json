@@ -1,0 +1,33 @@
+{
+  "apiVersion": "ar.dev/v1alpha1",
+  "kind": "Skill",
+  "metadata": {
+    "name": "connector-write-check",
+    "uid": "a702c302-c8e1-40eb-ba65-11f041642631",
+    "tag": "latest",
+    "createdAt": "2026-12-16T11:03:24.490317Z",
+    "updatedAt": "2026-12-16T11:03:24.87498Z"
+  },
+  "spec": {
+    "title": "Connector check",
+    "description": "Skill of the connector check",
+    "source": {
+      "repository": {
+        "url": "https://github.com/example/skills.git",
+        "branch": "main",
+        "subfolder": "check"
+      }
+    }
+  },
+  "status": {
+    "conditions": [
+      {
+        "type": "Ready",
+        "status": "False",
+        "reason": "SourceUnresolvable",
+        "message": "list refs of https://github.com/example/skills.git: authentication required: Repository not found.",
+        "lastTransitionTime": "2026-12-16T11:03:24.499738673Z"
+      }
+    ]
+  }
+}

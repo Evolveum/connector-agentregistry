@@ -1,0 +1,67 @@
+# Copyright (c) 2026 Evolveum and contributors
+#
+# This work is licensed under European Union Public License v1.2. See LICENSE file for details.
+#
+# One deployment known to agentregistry: an agent or MCP server that runs in a runtime such as kagent. The registry
+# creates a deployment with origin "discovered" for everything it finds in a runtime, also for items that are not in
+# the catalog. Such deployments have the target tag "unknown".
+
+objectClasses:
+  Deployment:
+    description: "Agent or MCP server that runs in a runtime, as known to agentregistry"
+    connId:
+      UID: name
+      NAME: name
+    attributes:
+      name:
+        jsonType: string
+        description: "Name of the deployment"
+        json:
+          path: "$.metadata.name"
+      targetKind:
+        jsonType: string
+        description: "Kind of the deployed item, Agent or MCPServer"
+        json:
+          path: "$.spec.targetRef.kind"
+      targetName:
+        jsonType: string
+        description: "Name of the deployed item"
+        json:
+          path: "$.spec.targetRef.name"
+      targetTag:
+        jsonType: string
+        description: "Tag of the deployed item, unknown for a discovered item"
+        json:
+          path: "$.spec.targetRef.tag"
+      runtime:
+        jsonType: string
+        description: "Name of the Runtime entry the item runs in"
+        json:
+          path: "$.spec.runtimeRef.name"
+      desiredState:
+        jsonType: string
+        description: "Desired state, for example deployed"
+        json:
+          path: "$.spec.desiredState"
+      origin:
+        jsonType: string
+        description: "How the registry knows the deployment, for example discovered"
+        json:
+          path: "$.metadata.annotations['agentregistry.solo.io/origin']"
+      ready:
+        jsonType: string
+        description: "Status of the Ready condition, True or False"
+        json:
+          path: "$.status.conditions[?(@.type == 'Ready')].status"
+      created:
+        jsonType: string
+        openApiFormat: date-time
+        description: "Creation time of the deployment"
+        json:
+          path: "$.metadata.createdAt"
+      updated:
+        jsonType: string
+        openApiFormat: date-time
+        description: "Last change of the deployment"
+        json:
+          path: "$.metadata.updatedAt"

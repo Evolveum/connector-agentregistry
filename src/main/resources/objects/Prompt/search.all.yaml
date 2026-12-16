@@ -1,0 +1,18 @@
+# Copyright (c) 2026 Evolveum and contributors
+#
+# This work is licensed under European Union Public License v1.2. See LICENSE file for details.
+#
+# Lists the latest tag of every prompt in the default namespace of the registry. limit is set high enough to read
+# the whole catalog in one page.
+
+objectClasses:
+  Prompt:
+    search:
+      endpoints:
+        - path: /v0/prompts
+          emptyFilterSupported: true
+          request:
+            queryParameters:
+              latestOnly: "true"
+              limit: "500"
+          objectsPath: $.items

@@ -1,0 +1,89 @@
+# Copyright (c) 2026 Evolveum and contributors
+#
+# This work is licensed under European Union Public License v1.2. See LICENSE file for details.
+#
+# One skill in the agentregistry catalog, in its latest tag. An agent points to its skills in the attribute skills.
+# The source of a skill is a folder in a Git repository. The registry reads the repository and reports the result in
+# the Ready condition, for example False with reason SourceUnresolvable. The reference to Git credentials
+# (spec.source.repository.credentialsRef) is not read. The connector can create and delete a skill but not change
+# it, so no attribute is updatable. tag, ready, created and updated are set by the registry.
+
+objectClasses:
+  Skill:
+    description: "Skill in the agentregistry catalog, latest tag"
+    connId:
+      UID: name
+      NAME: name
+    attributes:
+      name:
+        updatable: false
+        jsonType: string
+        description: "Name of the catalog entry"
+        json:
+          path: "$.metadata.name"
+      tag:
+        creatable: false
+        updatable: false
+        jsonType: string
+        description: "Tag (version) of the catalog entry"
+        json:
+          path: "$.metadata.tag"
+      title:
+        updatable: false
+        jsonType: string
+        description: "Display title"
+        json:
+          path: "$.spec.title"
+      description:
+        updatable: false
+        jsonType: string
+        description: "Description of the skill"
+        json:
+          path: "$.spec.description"
+      repositoryUrl:
+        updatable: false
+        jsonType: string
+        description: "URL of the Git repository with the skill"
+        json:
+          path: "$.spec.source.repository.url"
+      repositoryBranch:
+        updatable: false
+        jsonType: string
+        description: "Branch in the Git repository"
+        json:
+          path: "$.spec.source.repository.branch"
+      repositoryCommit:
+        updatable: false
+        jsonType: string
+        description: "Commit in the Git repository"
+        json:
+          path: "$.spec.source.repository.commit"
+      repositorySubfolder:
+        updatable: false
+        jsonType: string
+        description: "Folder of the skill in the Git repository"
+        json:
+          path: "$.spec.source.repository.subfolder"
+      ready:
+        creatable: false
+        updatable: false
+        jsonType: string
+        description: "Status of the Ready condition, True or False"
+        json:
+          path: "$.status.conditions[?(@.type == 'Ready')].status"
+      created:
+        creatable: false
+        updatable: false
+        jsonType: string
+        openApiFormat: date-time
+        description: "Creation time of the catalog entry"
+        json:
+          path: "$.metadata.createdAt"
+      updated:
+        creatable: false
+        updatable: false
+        jsonType: string
+        openApiFormat: date-time
+        description: "Last change of the catalog entry"
+        json:
+          path: "$.metadata.updatedAt"

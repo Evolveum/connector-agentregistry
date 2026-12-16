@@ -1,0 +1,44 @@
+{
+  "items": [
+    {
+      "apiVersion": "ar.dev/v1alpha1",
+      "kind": "MCPServer",
+      "metadata": {
+        "name": "everything",
+        "uid": "61666ccf-ee0e-4302-b620-6561f6b3286e",
+        "tag": "latest",
+        "createdAt": "2026-12-15T09:38:12.872493Z",
+        "updatedAt": "2026-12-15T09:38:12.872493Z"
+      },
+      "spec": {
+        "title": "Everything",
+        "description": "Sample tools behind agentgateway",
+        "remote": {
+          "type": "streamable-http",
+          "url": "http://agentgateway-proxy.agentgateway-system.svc.cluster.local/mcp/everything"
+        }
+      },
+      "status": {}
+    },
+    {
+      "apiVersion": "ar.dev/v1alpha1",
+      "kind": "MCPServer",
+      "metadata": {
+        "name": "website-fetcher",
+        "uid": "c6ae2dcf-2303-47b0-9358-27f942a06ae9",
+        "tag": "latest",
+        "createdAt": "2026-12-15T09:38:12.873898Z",
+        "updatedAt": "2026-12-15T09:38:12.873898Z"
+      },
+      "spec": {
+        "title": "Website fetcher",
+        "description": "Website fetcher behind agentgateway",
+        "remote": {
+          "type": "streamable-http",
+          "url": "http://agentgateway-proxy.agentgateway-system.svc.cluster.local/mcp/website-fetcher"
+        }
+      },
+      "status": {}
+    }
+  ]
+}

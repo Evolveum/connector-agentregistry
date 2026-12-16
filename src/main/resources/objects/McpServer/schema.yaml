@@ -1,0 +1,56 @@
+# Copyright (c) 2026 Evolveum and contributors
+#
+# This work is licensed under European Union Public License v1.2. See LICENSE file for details.
+#
+# One approved MCP server in the agentregistry catalog, in its latest tag. Only remote MCP servers are mapped.
+# Servers started from a package (npm, PyPI, OCI) have no remote URL, so transport and url stay empty for them.
+
+objectClasses:
+  McpServer:
+    description: "Approved MCP server in the agentregistry catalog, latest tag"
+    connId:
+      UID: name
+      NAME: name
+    attributes:
+      name:
+        jsonType: string
+        description: "Name of the catalog entry"
+        json:
+          path: "$.metadata.name"
+      tag:
+        jsonType: string
+        description: "Tag (version) of the catalog entry"
+        json:
+          path: "$.metadata.tag"
+      title:
+        jsonType: string
+        description: "Display title"
+        json:
+          path: "$.spec.title"
+      description:
+        jsonType: string
+        description: "Description of the MCP server"
+        json:
+          path: "$.spec.description"
+      transport:
+        jsonType: string
+        description: "MCP transport of a remote server, for example streamable-http"
+        json:
+          path: "$.spec.remote.type"
+      url:
+        jsonType: string
+        description: "URL of a remote server"
+        json:
+          path: "$.spec.remote.url"
+      created:
+        jsonType: string
+        openApiFormat: date-time
+        description: "Creation time of the catalog entry"
+        json:
+          path: "$.metadata.createdAt"
+      updated:
+        jsonType: string
+        openApiFormat: date-time
+        description: "Last change of the catalog entry"
+        json:
+          path: "$.metadata.updatedAt"
