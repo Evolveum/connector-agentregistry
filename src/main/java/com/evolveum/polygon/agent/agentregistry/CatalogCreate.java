@@ -6,10 +6,8 @@
 
 package com.evolveum.polygon.agent.agentregistry;
 
-import java.util.List;
 import java.util.Map;
 import java.util.Set;
-import java.util.function.BiConsumer;
 
 import com.evolveum.polygon.conndev.spi.ObjectCreateOperation;
 import com.evolveum.polygon.scimrest.groovy.api.HttpMethod;
@@ -26,7 +24,8 @@ import org.identityconnectors.framework.common.objects.OperationOptions;
 import tools.jackson.databind.node.ObjectNode;
 
 /**
- * Creates an entry in the catalog: an agent, which is how an agent gets approved, a prompt or a skill.
+ * Creates an entry in the catalog: an agent, which is how an agent gets approved, a prompt, a skill or a remote MCP
+ * server.
  *
  * <p>Java is used because the YAML create endpoint builds the body only from the attributes. The registry needs the
  * constant {@code apiVersion} and {@code kind} and references written as objects. {@code POST /v0/apply} also answers
@@ -37,31 +36,10 @@ import tools.jackson.databind.node.ObjectNode;
  */
 final class CatalogCreate implements ObjectCreateOperation {
 
-    /**
-     * What differs between the kinds of entries: the object class, the kind in the document, the API path of one
-     * entry, the attributes that can be set and how they are written into {@code spec}.
-     */
-    record Kind(String objectClass, String kind, String path, Set<String> creatable,
-            BiConsumer<ObjectNode, CreateAttributes> spec) {
-    }
-
-    /** Writable kinds by object class. McpServer and Deployment are not here, so they stay read-only. */
-    static final Map<String, Kind> KINDS = Map.of(
-            "Agent", new Kind("Agent", "Agent", "/v0/agents/{name}",
-                    Set.of("name", "title", "description", "instructions", "mcpServers", "skills"),
-                    CatalogCreate::agentSpec),
-            "Prompt", new Kind("Prompt", "Prompt", "/v0/prompts/{name}",
-                    Set.of("name", "description", "content"),
-                    CatalogCreate::promptSpec),
-            "Skill", new Kind("Skill", "Skill", "/v0/skills/{name}",
-                    Set.of("name", "title", "description", "repositoryUrl", "repositoryBranch", "repositoryCommit",
-                            "repositorySubfolder"),
-                    CatalogCreate::skillSpec));
-
     private final RestConnectorContext context;
-    private final Kind kind;
+    private final CatalogKind kind;
 
-    CatalogCreate(RestConnectorContext context, Kind kind) {
+    CatalogCreate(RestConnectorContext context, CatalogKind kind) {
         this.context = context;
         this.kind = kind;
     }
@@ -70,6 +48,9 @@ final class CatalogCreate implements ObjectCreateOperation {
     public ConnectorObject create(Set<Attribute> attributes, OperationOptions options) {
         var values = new CreateAttributes(attributes, kind.creatable());
         var name = Requests.requireName(values.required("name"), "name");
+        for (var attribute : kind.required()) {
+            values.required(attribute);
+        }
         var label = kind.kind() + " " + name;
 
         var existing = Requests.send(context, HttpMethod.GET, kind.path(), Map.of("name", name), null);
@@ -110,52 +91,31 @@ final class CatalogCreate implements ObjectCreateOperation {
         document.put("apiVersion", "ar.dev/v1alpha1");
         document.put("kind", kind.kind());
         document.putObject("metadata").put("name", name);
-        kind.spec().accept(document.putObject("spec"), values);
-        return document;
-    }
-
-    private static void agentSpec(ObjectNode spec, CreateAttributes values) {
-        copy(spec, values, "title", "title");
-        copy(spec, values, "description", "description");
-        var instructions = values.optional("instructions");
-        if (instructions != null) {
-            spec.putObject("instructions").put("kind", "Prompt").put("name", instructions);
-        }
-        references(spec, "mcpServers", "MCPServer", values.multi("mcpServers"));
-        references(spec, "skills", "Skill", values.multi("skills"));
-    }
-
-    private static void promptSpec(ObjectNode spec, CreateAttributes values) {
-        copy(spec, values, "description", "description");
-        copy(spec, values, "content", "content");
-    }
-
-    private static void skillSpec(ObjectNode spec, CreateAttributes values) {
-        copy(spec, values, "title", "title");
-        copy(spec, values, "description", "description");
-        var repository = Requests.JSON.createObjectNode();
-        copy(repository, values, "repositoryUrl", "url");
-        copy(repository, values, "repositoryBranch", "branch");
-        copy(repository, values, "repositoryCommit", "commit");
-        copy(repository, values, "repositorySubfolder", "subfolder");
-        if (!repository.isEmpty()) {
-            spec.putObject("source").set("repository", repository);
-        }
-    }
-
-    private static void copy(ObjectNode target, CreateAttributes values, String attribute, String field) {
-        var value = values.optional(attribute);
-        if (value != null) {
-            target.put(field, value);
-        }
-    }
-
-    private static void references(ObjectNode spec, String field, String kind, List<String> names) {
-        if (!names.isEmpty()) {
-            var list = spec.putArray(field);
-            for (var name : names) {
-                list.addObject().put("kind", kind).put("name", name);
+        var spec = document.putObject("spec");
+        for (var field : kind.fields()) {
+            switch (field.type()) {
+                case TEXT -> {
+                    var value = values.optional(field.attribute());
+                    if (value != null) {
+                        CatalogKind.put(spec, field.path(), Requests.JSON.getNodeFactory().stringNode(value));
+                    }
+                }
+                case REFERENCE -> {
+                    var value = values.optional(field.attribute());
+                    if (value != null) {
+                        CatalogKind.put(spec, field.path(), CatalogKind.reference(field.referencedKind(), value));
+                    }
+                }
+                case REFERENCES -> {
+                    var names = values.multi(field.attribute());
+                    if (!names.isEmpty()) {
+                        var list = Requests.JSON.createArrayNode();
+                        names.forEach(value -> list.add(CatalogKind.reference(field.referencedKind(), value)));
+                        CatalogKind.put(spec, field.path(), list);
+                    }
+                }
             }
         }
+        return document;
     }
 }

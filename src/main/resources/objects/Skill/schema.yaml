@@ -5,8 +5,9 @@
 # One skill in the agentregistry catalog, in its latest tag. An agent points to its skills in the attribute skills.
 # The source of a skill is a folder in a Git repository. The registry reads the repository and reports the result in
 # the Ready condition, for example False with reason SourceUnresolvable. The reference to Git credentials
-# (spec.source.repository.credentialsRef) is not read. The connector can create and delete a skill but not change
-# it, so no attribute is updatable. tag, ready, created and updated are set by the registry.
+# (spec.source.repository.credentialsRef) is not read, and a change of the skill keeps it. The connector can create,
+# change and delete a skill. The name is the UID and cannot change. tag, ready, created and updated are set by the
+# registry.
 
 objectClasses:
   Skill:
@@ -29,37 +30,31 @@ objectClasses:
         json:
           path: "$.metadata.tag"
       title:
-        updatable: false
         jsonType: string
         description: "Display title"
         json:
           path: "$.spec.title"
       description:
-        updatable: false
         jsonType: string
         description: "Description of the skill"
         json:
           path: "$.spec.description"
       repositoryUrl:
-        updatable: false
         jsonType: string
         description: "URL of the Git repository with the skill"
         json:
           path: "$.spec.source.repository.url"
       repositoryBranch:
-        updatable: false
         jsonType: string
         description: "Branch in the Git repository"
         json:
           path: "$.spec.source.repository.branch"
       repositoryCommit:
-        updatable: false
         jsonType: string
         description: "Commit in the Git repository"
         json:
           path: "$.spec.source.repository.commit"
       repositorySubfolder:
-        updatable: false
         jsonType: string
         description: "Folder of the skill in the Git repository"
         json:

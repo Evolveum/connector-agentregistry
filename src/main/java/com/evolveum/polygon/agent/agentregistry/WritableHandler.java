@@ -9,19 +9,24 @@ package com.evolveum.polygon.agent.agentregistry;
 import com.evolveum.polygon.conndev.spi.ObjectClassHandler;
 import com.evolveum.polygon.conndev.spi.ObjectClassOperation;
 import com.evolveum.polygon.conndev.spi.ObjectCreateOperation;
+import com.evolveum.polygon.conndev.spi.ObjectUpdateOperation;
 import org.identityconnectors.framework.common.objects.ObjectClass;
 
 /**
- * Adds a create operation written in Java to the handler that the manifest built. Search and delete stay in YAML.
- * The connector base class still wraps the call, so tracing and the exception handling are the same as for YAML
- * operations.
+ * Adds the create and update operations written in Java to the handler that the manifest built. Search and delete
+ * stay in YAML. The connector base class still wraps the call, so tracing and the exception handling are the same as
+ * for YAML operations.
  */
-record CreatingHandler(ObjectClassHandler base, ObjectCreateOperation create) implements ObjectClassHandler {
+record WritableHandler(ObjectClassHandler base, ObjectCreateOperation create, ObjectUpdateOperation update)
+        implements ObjectClassHandler {
 
     @Override
     public <T extends ObjectClassOperation> T checkSupported(Class<T> operationType) {
         if (operationType == ObjectCreateOperation.class) {
             return operationType.cast(create);
+        }
+        if (operationType == ObjectUpdateOperation.class) {
+            return operationType.cast(update);
         }
         return base.checkSupported(operationType);
     }

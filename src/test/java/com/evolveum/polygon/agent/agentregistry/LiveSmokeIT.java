@@ -9,6 +9,7 @@ package com.evolveum.polygon.agent.agentregistry;
 import org.identityconnectors.framework.api.ConnectorFacade;
 import org.identityconnectors.framework.common.exceptions.UnknownUidException;
 import org.identityconnectors.framework.common.objects.AttributeBuilder;
+import org.identityconnectors.framework.common.objects.AttributeDeltaBuilder;
 import org.identityconnectors.framework.common.objects.Name;
 import org.identityconnectors.framework.common.objects.ObjectClass;
 import org.identityconnectors.framework.common.objects.OperationOptionsBuilder;
@@ -40,11 +41,13 @@ import static org.testng.Assert.assertTrue;
  * in the {@code live-tests} profile and need {@code AGENTREGISTRY_BASE_URL}, for example
  * {@code http://localhost:12121}. The tests skip themselves when it is not set.
  *
- * <p>{@link #catalogEntriesAreCreatedAndDeleted()} writes to the catalog. It uses its own entry name and deletes
- * the entries at the end, also when the test fails. The tests do not depend on any agent in the catalog, because the
- * installation guide adds none.</p>
+ * <p>{@link #catalogEntriesAreCreatedChangedAndDeleted()} writes to the catalog. It uses its own entry name and
+ * deletes the entries at the end, also when the test fails. The tests do not depend on any agent in the catalog,
+ * because the installation guide adds none.</p>
  */
 public class LiveSmokeIT {
+
+    private static final String MCP_URL = "http://agentgateway-proxy.agentgateway-system.svc.cluster.local/mcp/";
 
     private ConnectorFacade facade;
 
@@ -81,7 +84,7 @@ public class LiveSmokeIT {
     }
 
     @Test
-    public void catalogEntriesAreCreatedAndDeleted() {
+    public void catalogEntriesAreCreatedChangedAndDeleted() {
         var name = "connector-live-test";
         var options = new OperationOptionsBuilder().build();
         try {
@@ -89,6 +92,9 @@ public class LiveSmokeIT {
                     AttributeBuilder.build("content", "You test the connector.")), options);
             // No repository, so the registry does not contact any Git server.
             facade.create(SKILL, Set.of(new Name(name), AttributeBuilder.build("title", "Live test")), options);
+            facade.create(MCP_SERVER, Set.of(new Name(name),
+                    AttributeBuilder.build("transport", "streamable-http"),
+                    AttributeBuilder.build("url", MCP_URL + "demo-tools")), options);
             facade.create(AGENT, Set.of(new Name(name),
                     AttributeBuilder.build("title", "Live test"),
                     AttributeBuilder.build("instructions", name),
@@ -102,15 +108,33 @@ public class LiveSmokeIT {
             assertEquals(values(agent, "skills"), List.of(name));
             assertEquals(value(get(facade, PROMPT, name), "content"), "You test the connector.");
             assertEquals(value(get(facade, SKILL, name), "title"), "Live test");
+            assertEquals(value(get(facade, MCP_SERVER, name), "transport"), "streamable-http");
             assertTrue(uids(searchAll(facade, PROMPT)).contains(name), "Prompt is not listed");
             assertTrue(uids(searchAll(facade, SKILL)).contains(name), "Skill is not listed");
 
-            for (var objectClass : List.of(AGENT, SKILL, PROMPT)) {
+            facade.updateDelta(AGENT, new Uid(name), Set.of(
+                    AttributeDeltaBuilder.build("description", "Changed by the live test"),
+                    AttributeDeltaBuilder.build("mcpServers", List.of(name), null)), options);
+            facade.updateDelta(PROMPT, new Uid(name),
+                    Set.of(AttributeDeltaBuilder.build("content", "You test the update.")), options);
+            facade.updateDelta(MCP_SERVER, new Uid(name),
+                    Set.of(AttributeDeltaBuilder.build("url", MCP_URL + "everything")), options);
+
+            agent = get(facade, AGENT, name);
+            assertEquals(value(agent, "description"), "Changed by the live test");
+            assertEquals(value(agent, "title"), "Live test", "Unchanged title was lost");
+            assertEquals(value(agent, "instructions"), name, "Unchanged instructions were lost");
+            assertEquals(values(agent, "mcpServers"), List.of("website-fetcher", name));
+            assertEquals(value(agent, "tag"), "latest");
+            assertEquals(value(get(facade, PROMPT, name), "content"), "You test the update.");
+            assertEquals(value(get(facade, MCP_SERVER, name), "url"), MCP_URL + "everything");
+
+            for (var objectClass : List.of(AGENT, MCP_SERVER, SKILL, PROMPT)) {
                 facade.delete(objectClass, new Uid(name), options);
                 assertNull(get(facade, objectClass, name), objectClass + " is still in the catalog");
             }
         } finally {
-            for (var objectClass : List.of(AGENT, SKILL, PROMPT)) {
+            for (var objectClass : List.of(AGENT, MCP_SERVER, SKILL, PROMPT)) {
                 deleteQuietly(objectClass, name);
             }
         }

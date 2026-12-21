@@ -1,0 +1,12 @@
+{
+  "results": [
+    {
+      "apiVersion": "ar.dev/v1alpha1",
+      "kind": "Agent",
+      "namespace": "default",
+      "name": "connector-write-check",
+      "tag": "latest",
+      "status": "configured"
+    }
+  ]
+}

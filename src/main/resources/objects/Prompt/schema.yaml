@@ -3,7 +3,7 @@
 # This work is licensed under European Union Public License v1.2. See LICENSE file for details.
 #
 # One prompt in the agentregistry catalog, in its latest tag. An agent points to its prompt in the attribute
-# instructions. The connector can create and delete a prompt but not change it, so no attribute is updatable. tag,
+# instructions. The connector can create, change and delete a prompt. The name is the UID and cannot change. tag,
 # created and updated are set by the registry.
 
 objectClasses:
@@ -27,13 +27,11 @@ objectClasses:
         json:
           path: "$.metadata.tag"
       description:
-        updatable: false
         jsonType: string
         description: "Description of the prompt"
         json:
           path: "$.spec.description"
       content:
-        updatable: false
         jsonType: string
         description: "Text of the prompt"
         json:

@@ -3,7 +3,8 @@
 # This work is licensed under European Union Public License v1.2. See LICENSE file for details.
 #
 # Reads the latest tag of one agent by name. name is bound to __UID__ and __NAME__, so this endpoint also serves
-# UID and NAME filters. mcpServerNames and skillNames are added in the same way as in search.all.yaml.
+# UID and NAME filters. mcpServerNames and skillNames are added in the same way as in search.all.yaml, so a change
+# of the extractor is made in both files.
 
 objectClasses:
   Agent:

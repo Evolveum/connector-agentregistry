@@ -5,6 +5,8 @@
 # One deployment known to agentregistry: an agent or MCP server that runs in a runtime such as kagent. The registry
 # creates a deployment with origin "discovered" for everything it finds in a runtime, also for items that are not in
 # the catalog. Such deployments have the target tag "unknown".
+# The class is read-only. Without the flags every attribute would be creatable and updatable in the schema, and
+# midPoint would offer outbound mappings that fail only when they run.
 
 objectClasses:
   Deployment:
@@ -14,52 +16,72 @@ objectClasses:
       NAME: name
     attributes:
       name:
+        creatable: false
+        updatable: false
         jsonType: string
         description: "Name of the deployment"
         json:
           path: "$.metadata.name"
       targetKind:
+        creatable: false
+        updatable: false
         jsonType: string
         description: "Kind of the deployed item, Agent or MCPServer"
         json:
           path: "$.spec.targetRef.kind"
       targetName:
+        creatable: false
+        updatable: false
         jsonType: string
         description: "Name of the deployed item"
         json:
           path: "$.spec.targetRef.name"
       targetTag:
+        creatable: false
+        updatable: false
         jsonType: string
         description: "Tag of the deployed item, unknown for a discovered item"
         json:
           path: "$.spec.targetRef.tag"
       runtime:
+        creatable: false
+        updatable: false
         jsonType: string
         description: "Name of the Runtime entry the item runs in"
         json:
           path: "$.spec.runtimeRef.name"
       desiredState:
+        creatable: false
+        updatable: false
         jsonType: string
         description: "Desired state, for example deployed"
         json:
           path: "$.spec.desiredState"
       origin:
+        creatable: false
+        updatable: false
         jsonType: string
         description: "How the registry knows the deployment, for example discovered"
         json:
           path: "$.metadata.annotations['agentregistry.solo.io/origin']"
       ready:
+        creatable: false
+        updatable: false
         jsonType: string
         description: "Status of the Ready condition, True or False"
         json:
           path: "$.status.conditions[?(@.type == 'Ready')].status"
       created:
+        creatable: false
+        updatable: false
         jsonType: string
         openApiFormat: date-time
         description: "Creation time of the deployment"
         json:
           path: "$.metadata.createdAt"
       updated:
+        creatable: false
+        updatable: false
         jsonType: string
         openApiFormat: date-time
         description: "Last change of the deployment"
