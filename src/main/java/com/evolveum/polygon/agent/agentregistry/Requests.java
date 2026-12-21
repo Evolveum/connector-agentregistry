@@ -71,16 +71,30 @@ final class Requests {
         }
     }
 
-    /** The same exception types as the YAML operations: 404 becomes UnknownUid, 409 on create becomes AlreadyExists. */
+    /**
+     * The same exception types as the YAML operations: 404 becomes UnknownUid, 409 on create becomes AlreadyExists.
+     * 400 and 422 mean that the registry rejected a value of the request, so midPoint gets an
+     * InvalidAttributeValueException and not a generic error. connector-agentgateway maps them in the same way.
+     */
     static RuntimeException failure(Response response, HttpStatusMapper.OperationKind kind, String uid) {
-        return HttpStatusMapper.map(response.status(), kind, response.uri(), uid, ErrorDetail.extract(response.body()));
+        var detail = ErrorDetail.extract(response.body());
+        if (response.status() == 400 || response.status() == 422) {
+            return new InvalidAttributeValueException("Request was rejected: HTTP " + response.status() + " at "
+                    + response.uri() + (detail == null ? "" : ": " + detail));
+        }
+        return HttpStatusMapper.map(response.status(), kind, response.uri(), uid, detail);
     }
 
     static String requireName(String value, String attribute) {
-        if (value.length() > 253 || !DNS_SUBDOMAIN.matcher(value).matches()) {
+        if (!isName(value)) {
             throw new InvalidAttributeValueException("Attribute " + attribute + " must be a DNS-1123 subdomain"
                     + " (lowercase letters, digits, '-' and '.'): " + value);
         }
         return value;
+    }
+
+    /** Checks a name before it goes into a request path. */
+    static boolean isName(String value) {
+        return value.length() <= 253 && DNS_SUBDOMAIN.matcher(value).matches();
     }
 }

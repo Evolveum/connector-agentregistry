@@ -13,8 +13,8 @@ import org.identityconnectors.framework.spi.ConnectorClass;
 
 /**
  * Low-code connector described by {@code connector.manifest.yaml}. Schema, search and delete live in the YAML and
- * Groovy files under {@code objects/}. Only the create of catalog agents, prompts and skills is written in Java, see
- * {@link CatalogCreate}.
+ * Groovy files under {@code objects/}. Only create and update of catalog agents, prompts, skills and MCP servers are
+ * written in Java, see {@link CatalogCreate} and {@link CatalogUpdate}.
  */
 @ConnectorClass(
         displayNameKey = "manifest.connector.display",
@@ -25,7 +25,8 @@ public class AgentregistryConnector extends ManifestBasedConnector {
     @Override
     public ObjectClassHandler handlerFor(ObjectClass objectClass) {
         var handler = super.handlerFor(objectClass);
-        var kind = CatalogCreate.KINDS.get(objectClass.getObjectClassValue());
-        return kind == null ? handler : new CreatingHandler(handler, new CatalogCreate(context(), kind));
+        var kind = CatalogKind.KINDS.get(objectClass.getObjectClassValue());
+        return kind == null ? handler
+                : new WritableHandler(handler, new CatalogCreate(context(), kind), new CatalogUpdate(context(), kind));
     }
 }

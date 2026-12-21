@@ -5,8 +5,8 @@
 # One approved agent in the agentregistry catalog, in its latest tag. Older tags of the same agent are not read.
 # mcpServerNames and skillNames are not part of the API response. The search scripts add them from spec.mcpServers
 # and spec.skills.
-# The connector can create and delete an agent but not change it, so no attribute is updatable. tag, created and
-# updated are set by the registry.
+# The connector can create, change and delete an agent. Every attribute that can be set on create can also be changed,
+# except the name, which is the UID. tag, created and updated are set by the registry.
 
 objectClasses:
   Agent:
@@ -29,32 +29,27 @@ objectClasses:
         json:
           path: "$.metadata.tag"
       title:
-        updatable: false
         jsonType: string
         description: "Display title"
         json:
           path: "$.spec.title"
       description:
-        updatable: false
         jsonType: string
         description: "Description of the agent"
         json:
           path: "$.spec.description"
       instructions:
-        updatable: false
         jsonType: string
         description: "Name of the Prompt entry with the instructions of the agent"
         json:
           path: "$.spec.instructions.name"
       mcpServers:
-        updatable: false
         jsonType: string
         multiValued: true
         description: "Names of the MCPServer entries the agent uses"
         json:
           path: "$.mcpServerNames"
       skills:
-        updatable: false
         jsonType: string
         multiValued: true
         description: "Names of the Skill entries the agent uses"

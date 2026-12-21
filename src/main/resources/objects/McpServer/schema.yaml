@@ -4,6 +4,9 @@
 #
 # One approved MCP server in the agentregistry catalog, in its latest tag. Only remote MCP servers are mapped.
 # Servers started from a package (npm, PyPI, OCI) have no remote URL, so transport and url stay empty for them.
+# The connector can create, change and delete a remote MCP server. A create needs transport and url. A change keeps
+# the fields that are not mapped, for example the package source. The name is the UID and cannot change. tag,
+# created and updated are set by the registry.
 
 objectClasses:
   McpServer:
@@ -13,11 +16,14 @@ objectClasses:
       NAME: name
     attributes:
       name:
+        updatable: false
         jsonType: string
         description: "Name of the catalog entry"
         json:
           path: "$.metadata.name"
       tag:
+        creatable: false
+        updatable: false
         jsonType: string
         description: "Tag (version) of the catalog entry"
         json:
@@ -43,12 +49,16 @@ objectClasses:
         json:
           path: "$.spec.remote.url"
       created:
+        creatable: false
+        updatable: false
         jsonType: string
         openApiFormat: date-time
         description: "Creation time of the catalog entry"
         json:
           path: "$.metadata.createdAt"
       updated:
+        creatable: false
+        updatable: false
         jsonType: string
         openApiFormat: date-time
         description: "Last change of the catalog entry"

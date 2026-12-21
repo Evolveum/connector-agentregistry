@@ -12,9 +12,12 @@ import org.identityconnectors.framework.common.objects.Schema;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.Test;
 
+import java.util.HashSet;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+import static org.testng.Assert.assertEquals;
+import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertNotNull;
 import static org.testng.Assert.assertTrue;
 
@@ -73,6 +76,45 @@ public class SchemaSmokeTest {
         assertTrue(attributeNames(deployment).containsAll(Set.of("__UID__", "__NAME__", "targetKind", "targetName",
                 "targetTag", "runtime", "desiredState", "origin", "ready", "created", "updated")),
                 "Deployment attributes: " + attributeNames(deployment));
+    }
+
+    @Test
+    public void writableAttributesMatchTheJavaOperations() {
+        // The schema and the table of CatalogKind must agree. Otherwise midPoint would offer a write that the
+        // connector rejects, or hide one that works. __NAME__ is derived from __UID__. The framework copies only the
+        // JSON path, not the flags, so __NAME__ stays updatable, and the connector accepts only the current name.
+        for (var kind : CatalogKind.KINDS.values()) {
+            var creatable = new HashSet<String>();
+            var updatable = new HashSet<String>();
+            for (var attribute : objectClass(kind.objectClass()).getAttributeInfo()) {
+                if (attribute.getName().equals("__NAME__")) {
+                    continue;
+                }
+                // __UID__ is the attribute name of the YAML schema.
+                var name = attribute.getName().equals("__UID__") ? "name" : attribute.getName();
+                if (attribute.isCreateable()) {
+                    creatable.add(name);
+                }
+                if (attribute.isUpdateable()) {
+                    updatable.add(name);
+                }
+            }
+            assertEquals(creatable, kind.creatable(), kind.objectClass() + " creatable");
+            assertEquals(updatable, kind.updatable(), kind.objectClass() + " updatable");
+        }
+    }
+
+    @Test
+    public void deploymentHasNoWritableAttribute() {
+        // A deployment is found by the registry and has no write operation. Without the flags midPoint would offer
+        // outbound mappings.
+        for (var attribute : objectClass("Deployment").getAttributeInfo()) {
+            if (attribute.getName().equals("__NAME__")) {
+                continue;
+            }
+            assertFalse(attribute.isCreateable(), "Deployment." + attribute.getName() + " is creatable");
+            assertFalse(attribute.isUpdateable(), "Deployment." + attribute.getName() + " is updatable");
+        }
     }
 
     private ObjectClassInfo objectClass(String name) {

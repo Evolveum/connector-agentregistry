@@ -9,8 +9,9 @@ package com.evolveum.polygon.agent.agentregistry;
 import com.evolveum.polygon.scimrest.groovy.impl.ReadOnlyConfiguration;
 
 /**
- * Configuration of the read-only agentregistry connector. Only the base address and the TLS settings are used. The
- * agentregistry API of the local test environment has no authentication, so no credentials are sent.
+ * Configuration of the agentregistry connector. Only the base address, the bearer token and the TLS settings are used.
+ * The agentregistry API of the local test environment has no authentication, so the token stays empty there. The base
+ * class has this name in the SCIMREST framework. It does not make the connector read-only.
  */
 public class AgentregistryConfiguration extends ReadOnlyConfiguration {
 
@@ -20,5 +21,8 @@ public class AgentregistryConfiguration extends ReadOnlyConfiguration {
         // ConnId reads configurationOverride.properties only to hide the properties marked "ignore". Other values in
         // that file are not applied, so the test endpoint is set here. It is hidden in midPoint by the override file.
         setRestTestEndpoint(TEST_ENDPOINT);
+        // The framework trusts every certificate by default. A registry behind HTTPS has its certificate checked
+        // unless the resource turns the check off.
+        setTrustAllCertificates(false);
     }
 }

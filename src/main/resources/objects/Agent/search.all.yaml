@@ -4,7 +4,8 @@
 #
 # Lists the latest tag of every agent in the default namespace of the registry. spec.mcpServers and spec.skills are
 # lists of references {kind, name}. The basic JSON path of the schema cannot collect the names from a list of
-# objects, so the names are copied here into mcpServerNames and skillNames. limit is set high enough to read the whole catalog in one page.
+# objects, so the names are copied here into mcpServerNames and skillNames. The same extractor is in search.id.yaml,
+# so a change is made in both files. limit is set high enough to read the whole catalog in one page.
 
 objectClasses:
   Agent:
