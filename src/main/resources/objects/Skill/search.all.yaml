@@ -2,8 +2,10 @@
 #
 # This work is licensed under European Union Public License v1.2. See LICENSE file for details.
 #
-# Lists the latest tag of every skill in the default namespace of the registry. limit is set high enough to read
-# the whole catalog in one page.
+# Lists the latest tag of every skill in the default namespace of the registry.
+#
+# The whole list is read in one page of at most 500 entries. A longer list has a nextCursor and ends with an error.
+# midPoint takes entries that are missing in a list for deleted ones, so an incomplete list is never returned.
 
 objectClasses:
   Skill:
@@ -15,4 +17,12 @@ objectClasses:
             queryParameters:
               latestOnly: "true"
               limit: "500"
-          objectsPath: $.items
+          # Higher than limit, so the framework never takes a full response for one page of many.
+          pagingSupport:
+            pageSize: 1000
+          objectExtractor: |
+            if (response.body().hasNonNull("nextCursor")) {
+                throw new IllegalStateException("The registry has more than 500 entries of the class Skill. "
+                        + "The connector reads only one page and does not return an incomplete list")
+            }
+            return response.body().path("items")

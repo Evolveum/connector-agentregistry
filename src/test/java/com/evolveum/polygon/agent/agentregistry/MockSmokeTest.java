@@ -10,6 +10,8 @@ import com.github.tomakehurst.wiremock.WireMockServer;
 import org.identityconnectors.framework.api.ConnectorFacade;
 import org.identityconnectors.framework.common.objects.AttributeBuilder;
 import org.identityconnectors.framework.common.objects.ConnectorObject;
+import org.identityconnectors.framework.common.objects.Name;
+import org.identityconnectors.framework.common.objects.ObjectClass;
 import org.identityconnectors.framework.common.objects.OperationOptionsBuilder;
 import org.identityconnectors.framework.common.objects.filter.FilterBuilder;
 import org.testng.annotations.AfterClass;
@@ -250,6 +252,17 @@ public class MockSmokeTest {
         assertEquals(value(support, "targetName"), "support-agent");
     }
 
+    /** midPoint searches by __NAME__ to find the conflicting object after a create ends with "already exists". */
+    @Test
+    public void everyClassIsFoundByName() {
+        assertEquals(findByName(AGENT, "support-agent"), List.of("support-agent"));
+        assertEquals(findByName(MCP_SERVER, "everything"), List.of("everything"));
+        assertEquals(findByName(PROMPT, "support-prompt"), List.of("support-prompt"));
+        assertEquals(findByName(SKILL, CHECK), List.of(CHECK));
+        assertEquals(findByName(DEPLOYMENT, SUPPORT_DEPLOYMENT), List.of(SUPPORT_DEPLOYMENT));
+        assertEquals(findByName(AGENT, "unknown"), List.of());
+    }
+
     @Test
     public void unknownObjectsReturnNothing() {
         assertNull(get(facade, AGENT, "unknown"));
@@ -265,5 +278,11 @@ public class MockSmokeTest {
         searchAll(facade, DEPLOYMENT);
 
         server.verify(anyRequestedFor(anyUrl()).withHeader("Authorization", absent()));
+    }
+
+    private List<String> findByName(ObjectClass objectClass, String name) {
+        var results = new ArrayList<ConnectorObject>();
+        facade.search(objectClass, FilterBuilder.equalTo(new Name(name)), results::add, new OperationOptionsBuilder().build());
+        return uids(results);
     }
 }
