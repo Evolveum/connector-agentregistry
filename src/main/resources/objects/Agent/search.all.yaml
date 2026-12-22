@@ -5,7 +5,10 @@
 # Lists the latest tag of every agent in the default namespace of the registry. spec.mcpServers and spec.skills are
 # lists of references {kind, name}. The basic JSON path of the schema cannot collect the names from a list of
 # objects, so the names are copied here into mcpServerNames and skillNames. The same extractor is in search.id.yaml,
-# so a change is made in both files. limit is set high enough to read the whole catalog in one page.
+# so a change is made in both files.
+#
+# The whole list is read in one page of at most 500 entries. A longer list has a nextCursor and ends with an error.
+# midPoint takes entries that are missing in a list for deleted ones, so an incomplete list is never returned.
 
 objectClasses:
   Agent:
@@ -17,7 +20,14 @@ objectClasses:
             queryParameters:
               latestOnly: "true"
               limit: "500"
+          # Higher than limit, so the framework never takes a full response for one page of many.
+          pagingSupport:
+            pageSize: 1000
           objectExtractor: |
+            if (response.body().hasNonNull("nextCursor")) {
+                throw new IllegalStateException("The registry has more than 500 entries of the class Agent. "
+                        + "The connector reads only one page and does not return an incomplete list")
+            }
             def result = []
             for (def agent : response.body().path("items")) {
                 def names = agent.putArray("mcpServerNames")

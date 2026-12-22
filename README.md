@@ -33,6 +33,9 @@ pair them with a catalog entry.
 (`attributes/ri:targetKind = "Agent"`). The API has no such filter, so the connector reads all deployments and keeps
 the matching ones.
 
+Every object is found by `__UID__` or by `__NAME__`. midPoint searches by `__NAME__` when a create ends with
+`AlreadyExistsException`, to find the entry that is in the way.
+
 An agent points to other catalog entries by name: `instructions` to a `Prompt`, `mcpServers` to `McpServer` entries
 and `skills` to `Skill` entries. `mcpServers` and `skills` are not part of the API response. The API returns lists of
 references `{kind, name}`, and the basic JSON path of the schema cannot collect values from a list of objects. The
@@ -124,7 +127,8 @@ mvn test
 |---|---|
 | `ConfigurationTest` | Defaults of the configuration: certificates are checked, the test endpoint is set. |
 | `SchemaSmokeTest` | The five object classes and their attributes are in the schema. The creatable and updatable attributes of `Agent`, `Prompt`, `Skill` and `McpServer` are exactly the ones of `CatalogKind`, no attribute of `Deployment` is writable. |
-| `MockSmokeTest` | Search and lookup by UID for all object classes against WireMock, the prompt and skills of an agent, the `targetKind` filter, `404` as no result, the test operation, no credentials sent. |
+| `MockSmokeTest` | Search, lookup by UID and search by name for all object classes against WireMock, the prompt and skills of an agent, the `targetKind` filter, `404` as no result, the test operation, no credentials sent. |
+| `LongListTest` | Lists from 0 to 500 entries are read with one request, and every entry is returned once. A list with a `nextCursor` ends with an error. |
 | `WriteMockTest` | Create, update and delete of `Agent`, `Prompt`, `Skill` and `McpServer` against WireMock: request body, whole `spec` on update, existing entry, rejected entry, validation error, invalid name, read-only attributes and attributes of another class, no rename, unknown entry, read-only `Deployment`. |
 | `LiveSmokeIT` | Reads against a running registry, and create, update, read and delete of a test prompt, skill, MCP server and agent, in the `live-tests` profile. |
 
@@ -157,7 +161,7 @@ AGENTREGISTRY_BASE_URL=http://localhost:12121 mvn -P live-tests verify
 | No Git credentials for skills | `credentialsRef` of a skill repository is neither read nor written. A skill created by the connector has no credentials, so the registry can read only a repository that needs none. |
 | No authentication | The registry API of the local test environment has none, so anyone who reaches the API can write. |
 | Default namespace of the registry only | The local test environment uses only the default namespace. |
-| At most 500 objects of each class | All lists are read in one page with `limit=500`. Paging by `nextCursor` is not implemented. |
+| At most 500 objects of each class | All lists are read in one page with `limit=500`. Paging by `nextCursor` is not implemented. A longer list ends with an error. An incomplete list would be dangerous, because midPoint takes the missing entries for deleted ones. |
 | Latest tag only | Older tags of a catalog entry are not read. |
 | No `Model` object class | In agentregistry 0.5.0 a `Model` entry accepts only the provider `bedrock`. The models of the local test environment (OpenAI compatible and Ollama) cannot be added, so there is nothing to read and test. |
 | Remote MCP servers only | `transport` and `url` come from `spec.remote`. Servers started from a package have no such fields. |
