@@ -29,6 +29,10 @@ are not in the catalog. A difference between `Agent` and the `Deployment` object
 agents that run without approval. Discovered deployments have `targetTag` = `unknown`, because the registry does not
 pair them with a catalog entry.
 
+agentregistry 0.5.0 discovers agents through the API of kagent 0.10. kagent 1.x answers the old addresses with an empty
+body, so the registry sees no agents there and deletes its discovered deployments. The sample environment
+(`agent-management`) therefore puts a small read-only bridge between them. The connector itself does not change.
+
 `Deployment` supports an equality filter on `targetKind`, so a midPoint object type can take only the deployed agents
 (`attributes/ri:targetKind = "Agent"`). The API has no such filter, so the connector reads all deployments and keeps
 the matching ones.
